@@ -9,8 +9,8 @@
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
     button,input,textarea{font:inherit} button{border:0;border-radius:9px;padding:10px 13px;background:var(--blue);color:white;font-weight:700;cursor:pointer} button:hover{filter:brightness(1.08)} button.secondary{background:#263650} button.danger{background:var(--red)}
     .app{display:grid;grid-template-columns:310px 1fr;min-height:100vh}.sidebar{padding:18px;border-right:1px solid var(--line);background:#0c1220}.sidebar h1{font-size:20px;margin:0 0 6px}.sidebar p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.45}.library{display:grid;gap:8px;margin:14px 0}.script-item{width:100%;text-align:left;background:#172237;border:1px solid transparent;font-weight:600}.script-item.active{border-color:var(--blue);background:#1d3154}.bottom-actions{display:grid;gap:8px}.main{padding:22px;max-width:1150px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:15px}.top h2{margin:0;font-size:24px}.status{color:#8be0ad;font-size:13px}.editor-grid{display:grid;grid-template-columns:1fr 2.1fr;gap:14px}.field{display:grid;gap:7px;font-size:14px;font-weight:700}.field input,.field textarea{width:100%;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}.field textarea{min-height:400px;resize:vertical;line-height:1.55}.field input:focus,.field textarea:focus{border-color:var(--blue)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.help{margin-top:18px;color:var(--muted);font-size:13px;line-height:1.5}
-    #teleprompter{display:none;position:fixed;inset:0;z-index:10;background:#05070c;overflow:hidden;padding:36vh 7vw 0}#teleText{width:min(1100px,100%);margin:auto;color:white;text-align:center;font-weight:700;font-size:clamp(30px,5vw,72px);line-height:1.65;white-space:pre-wrap;will-change:transform}#teleControls{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:11;display:flex;gap:8px;align-items:center;padding:9px;background:rgba(20,28,44,.93);border:1px solid #334666;border-radius:12px}#teleControls input{width:66px;padding:7px;background:#0b101b;color:white;border:1px solid #526b96;border-radius:7px}.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:11;color:#c6d2e7;font-size:12px}
-    body.presenting #teleprompter,body.presenting #teleControls,body.presenting .hint{display:block}body.presenting #teleControls{display:flex}@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.library{grid-template-columns:repeat(2,1fr)}.editor-grid{grid-template-columns:1fr}.field textarea{min-height:280px}.main{padding:16px}.top{align-items:flex-start;flex-direction:column}#teleControls{width:calc(100% - 20px);justify-content:center;gap:5px}#teleControls button{padding:8px;font-size:12px}}
+    #teleprompter{display:none;position:fixed;inset:0;z-index:10;background:#05070c;overflow:hidden;padding:36vh 7vw 0}#teleText{width:min(1100px,100%);margin:auto;color:white;text-align:center;font-weight:700;font-size:72px;line-height:1.65;white-space:pre-wrap;will-change:transform}#teleControls{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:11;gap:8px;align-items:center;padding:9px;background:rgba(20,28,44,.93);border:1px solid #334666;border-radius:12px}#teleControls input{width:66px;padding:7px;background:#0b101b;color:white;border:1px solid #526b96;border-radius:7px}.hint{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:11;color:#c6d2e7;font-size:12px}
+    body.presenting #teleprompter,body.presenting .hint{display:block}body.presenting #teleControls{display:flex}@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.library{grid-template-columns:repeat(2,1fr)}.editor-grid{grid-template-columns:1fr}.field textarea{min-height:280px}.main{padding:16px}.top{align-items:flex-start;flex-direction:column}#teleControls{width:calc(100% - 20px);justify-content:center;gap:5px;flex-wrap:wrap;}#teleControls button{padding:8px;font-size:12px}}
   </style>
 </head>
 <body>
@@ -38,18 +38,271 @@
     </main>
   </div>
   <section id="teleprompter"><div id="teleText"></div></section>
-  <div id="teleControls"><button id="runBtn">▶ Iniciar</button><button class="secondary" id="pauseBtn">⏸ Pausa</button><button class="secondary" id="resetBtn">↺</button><label>Velocidad <input id="speed" type="number" min="5" max="200" value="30"></label><button class="secondary" id="exitBtn">Salir</button></div>
+  <div id="teleControls"><button id="runBtn">▶ Iniciar</button><button class="secondary" id="pauseBtn">⏸ Pausa</button><button class="secondary" id="resetBtn">↺</button><label>Velocidad <input id="speed" type="number" min="5" max="200" value="30"></label><label>Tamaño <input id="fontSize" type="number" min="20" max="150" value="72"></label><button class="secondary" id="exitBtn">Salir</button></div>
   <div class="hint">Espacio: pausa · R: reiniciar · Esc: salir</div>
 <script>
 const presets=[
- {id:'videos',title:'Parte A — Videos y rutina',content:`Hello, my name is ________.\n\nPeople prefer watching short online videos because they are fast, entertaining, and easy to watch. Many people do not have time to watch a long movie, so they prefer short videos.\n\nAnyone can upload videos online. Because of this, there are many types of content, such as music, games, tutorials, comedy, news, and educational videos. Some content is useful, but other content can be bad or false.\n\nIf I had my own video channel, I would make useful videos for daily life. For example, I would teach people how to change a tire, use an app, or solve simple problems at home.\n\nMy daily routine starts at five o’clock in the morning. I take a shower, brush my teeth, get dressed, and eat a quick breakfast. Then, I go to work.\n\nI work until twelve o’clock, when I have lunch. I return to work at one thirty, and I finish at five o’clock. After that, I take a bus back home. On weekends, I rest, sometimes play soccer, and spend time with my family.`},
- {id:'home',title:'Parte A — Casa y experiencias',content:`My dream house is small, modern, and near the beach. It has two floors, big windows, a garden, and a balcony. Inside, there is a living room, a kitchen, and a studio for my computer.\n\nMy favorite celebration is Christmas. I like Christmas because I can be with my family. We eat good food, listen to music, and give gifts to each other.\n\nOne special experience in my life was a trip to Santa Marta. I went there with my family two years ago. We stayed in a small hotel near the beach. We walked, swam, took photos, and enjoyed the sea. I felt very happy and relaxed during that trip.`},
- {id:'tech',title:'Parte B — Internet y smartphones',content:`Before the internet, information was slower. People used books, newspapers, and television. Today, the internet helps us find information quickly. We can study, work, talk, and learn from almost any place.\n\nSocial media helps people communicate with others around the world. We can share photos, videos, and ideas. However, social media can sometimes cause stress because people compare their lives with others.\n\nSmartphones are useful because we can call, send messages, use maps, listen to music, and use many applications. But they can also distract us and take a lot of our time. Using a phone too much can affect our sleep and our communication with people in real life.`},
- {id:'travel',title:'Parte A — Travel experience',content:`I want to talk about a travel experience.\n\nTwo years ago, I traveled to Cartagena in December, during my vacation. I went there by bus with my family.\n\nIn Cartagena, we walked around the old city. We saw historical places and beautiful churches. We ate new food, such as seafood and local dishes. We also went to the beach and swam in the sea.\n\nThis trip was special because I spent time with my family. I felt happy and relaxed. I remember the colors, the music, and the friendly people.`},
- {id:'consumer',title:'Parte B — Consumer society',content:`A consumer society is a society where people buy many things. They often buy new clothes, phones, and other products, even when they do not really need them.\n\nA non-consumerist society is different. People buy only what they need, use things for a long time, and try not to waste resources. Buying too many things is bad for the environment because it creates more trash and pollution.\n\nIn my personal case, I try to think before buying something. I consider the price, the quality, and if I really need it. Sometimes I buy clothes or gadgets, but I do not like wasting money, food, or useful things.\n\nThank you for listening.`}
+ {id:'guion1',title:'Guion 1: Introduction & Family',content:`1. Introduction
+Hi, nice to meet you.
+
+My name is Jonatan. I am 39 years old.
+
+I study electrical engineering.
+
+I live in Malambo, Atlantico.
+
+I work independently.
+
+My birthday is on July 20th.
+
+2. Likes
+I like mechanics very much.
+
+I like engines and technology.
+
+I am good at fixing things.
+
+I like to stay active.
+
+3. My family
+My family is close.
+
+I have three children: Alejandro, Marian, and Nathan.
+
+My wife’s name is Angy.
+
+My mother’s name is Maria.
+
+My father’s name is Bernardo.
+
+They are hardworking people.
+
+I live with my wife and my three children.
+
+4. Favorite thing
+My favorite thing is cars.
+
+Cars are fast and they have engines.
+
+Cars are important to me because I like to fix them.
+
+Mechanics is my passion.
+
+5. Module questions
+Latin American families often live together.
+
+Family is very important to us.
+
+We like to be close to our family.
+
+American children are often more independent.
+
+The culture is different.
+
+In the United States, children learn to do things alone from a young age.
+
+This helps them become independent faster.`},
+ {id:'guion2',title:'Guion 2: Short videos & Daily routine',content:`Part A
+1. Short videos
+People prefer short online videos because they are entertaining.
+
+They catch people’s attention quickly.
+
+They also take less time than movies.
+
+2. Different content
+Anyone can upload videos on the internet.
+
+Because of this, there are many types of content.
+
+There are short videos, long videos, and videos about many topics.
+
+Some content is good, and some content is bad.
+
+3. My video channel
+I would make videos to help people in daily life.
+
+I would give simple tips for everyday things.
+
+For example, I would show people how to change a tire.
+
+Part B
+4. My daily routine
+My daily routine starts at 5:00 a.m.
+
+I wake up early to go to work.
+
+I take a shower, brush my teeth, and get dressed.
+
+I usually wear casual clothes, like jeans and a T-shirt.
+
+Then, I eat a quick breakfast and go to work.
+
+I work until 12:00 p.m. for lunch.
+
+I go back to work at 1:30 p.m.
+
+I work until 5:00 p.m.
+
+Then, I take a bus home.
+
+On Saturdays and Sundays, I rest.
+
+Sometimes, I play soccer for fun.
+
+I also spend time with my family.`},
+ {id:'guion3',title:'Guion 3: Dream house & The internet',content:`Part A
+1. My dream house
+My dream house is small and modern.
+
+I want a house near the beach.
+
+It has two floors and big windows.
+
+There is a garden and a balcony.
+
+Inside, there is a living room, a kitchen, and a room for my computer.
+
+2. My favorite celebration
+My favorite celebration is Christmas.
+
+I like Christmas because I am with my family.
+
+We eat good food and listen to music.
+
+We give and receive gifts.
+
+The lights and colors make me feel happy.
+
+3. A special experience
+A special moment in my life was a trip to Santa Marta.
+
+I went there two years ago with my family.
+
+We stayed in a small hotel near the beach.
+
+We walked, swam, and took many photos.
+
+I felt very happy and relaxed on that trip.
+
+Part B
+4. The internet
+Before the internet, information was slow.
+
+People used books, television, and newspapers.
+
+Now, with the internet, information is fast.
+
+We can find information from many places.
+
+We can talk, study, and work online.
+
+This is good, but sometimes there is false information online.
+
+5. Social media
+Social media helps people talk to others in different countries.
+
+We can share photos, videos, and ideas.
+
+It is easy to make friends online.
+
+Social media can also help people make groups and communities.
+
+But sometimes, social media can cause stress and bad feelings.
+
+6. Smartphones
+Smartphones have many good things.
+
+We can call people and send messages at any time.
+
+We can use maps, apps, music, and games on one phone.
+
+But smartphones also have bad things.
+
+They can distract us and take a lot of time.
+
+Using the phone too much is not good for sleep.
+
+It can also affect talking face to face with other people.`},
+ {id:'guion4',title:'Guion 4: Travel experience & Consumer society',content:`Part A
+1. A travel experience
+I want to talk about a travel experience.
+
+Two years ago, I traveled to Cartagena.
+
+I went there in December for vacation.
+
+I went by bus from my city.
+
+I traveled with my family: my parents and my brother.
+
+In Cartagena, we walked in the old city.
+
+We saw old places and churches.
+
+We ate new food, like seafood and local food.
+
+We went to the beach and swam in the sea.
+
+This trip was special because I spent time with my family.
+
+I felt happy and relaxed.
+
+I remember the colors, the music, and the friendly people.
+
+Part B
+2. Consumer society
+A consumer society is a place where people buy many things.
+
+They buy new clothes, phones, and other products often.
+
+Sometimes, they buy things they do not need.
+
+A non-consumer society is different.
+
+People buy only what they need.
+
+They use things for a long time.
+
+They do not like waste.
+
+In a consumer society, people think money and new things are very important.
+
+In a non-consumer society, people think family, community, and a simple life are important.
+
+Buying many things is bad for the environment.
+
+It makes more trash and pollution.
+
+It also uses many natural resources.
+
+Buying only what we need is better for the planet.
+
+3. My shopping habits
+Now, I want to talk about my shopping habits.
+
+I think I am in the middle.
+
+Sometimes, I buy things because other people have them.
+
+For example, I may buy clothes or technology.
+
+But many times, I try to buy only what I need.
+
+I want to save money.
+
+My friends often buy new phones, shoes, or clothes because they like new styles.
+
+My family usually buys basic things, like food and things for the home.
+
+When I buy something, I think about the price and the quality.
+
+I also think if I really need it.
+
+I do not like to waste food or throw away good things.`}
 ];
-const $=s=>document.querySelector(s);let scripts=JSON.parse(localStorage.getItem('tp-scripts')||'null')||presets;let selected=scripts[0].id;let running=false,y=0,last=0,raf;
-function persist(){localStorage.setItem('tp-scripts',JSON.stringify(scripts));$('#status').textContent='Guardado automáticamente'}
+const $=s=>document.querySelector(s);let scripts=JSON.parse(localStorage.getItem('tp-scripts-v2')||'null')||presets;let selected=scripts[0].id;let running=false,y=0,last=0,raf;
+function persist(){localStorage.setItem('tp-scripts-v2',JSON.stringify(scripts));$('#status').textContent='Guardado automáticamente'}
 function current(){return scripts.find(s=>s.id===selected)}
 function renderLibrary(){const box=$('#library');box.innerHTML='';scripts.forEach(s=>{const b=document.createElement('button');b.className='script-item '+(s.id===selected?'active':'');b.textContent=s.title||'Sin título';b.onclick=()=>{selected=s.id;load();renderLibrary()};box.appendChild(b)})}
 function load(){const s=current();$('#title').value=s.title;$('#content').value=s.content}
@@ -64,7 +317,7 @@ function frame(t){if(!running)return;if(last)y-=Number($('#speed').value)*(t-las
 function run(){running=true;last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);$('#runBtn').textContent='▶ Corriendo'}
 function openTele(){renderTele();document.body.classList.add('presenting');run()}
 function exit(){running=false;cancelAnimationFrame(raf);document.body.classList.remove('presenting')}
-$('#playBtn').onclick=openTele;$('#runBtn').onclick=run;$('#pauseBtn').onclick=()=>{running=!running;if(running){last=0;raf=requestAnimationFrame(frame)}$('#pauseBtn').textContent=running?'⏸ Pausa':'▶ Seguir'};$('#resetBtn').onclick=()=>{y=0;$('#teleText').style.transform='translateY(0)'};$('#exitBtn').onclick=exit;
+$('#playBtn').onclick=openTele;$('#runBtn').onclick=run;$('#pauseBtn').onclick=()=>{running=!running;if(running){last=0;raf=requestAnimationFrame(frame)}$('#pauseBtn').textContent=running?'⏸ Pausa':'▶ Seguir'};$('#resetBtn').onclick=()=>{y=0;$('#teleText').style.transform='translateY(0)'};$('#exitBtn').onclick=exit;$('#fontSize').oninput=e=>{$('#teleText').style.fontSize=e.target.value+'px'};
 document.addEventListener('keydown',e=>{if(!document.body.classList.contains('presenting'))return;if(e.code==='Space'){e.preventDefault();$('#pauseBtn').click()}if(e.key.toLowerCase()==='r')$('#resetBtn').click();if(e.key==='Escape')exit()});
 load();renderLibrary();$('#heading').textContent='Editar: '+current().title;
 </script>

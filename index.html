@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teleprompter English</title>
+  <style>
+    :root{--bg:#090d16;--card:#121a29;--line:#293a57;--text:#f4f7ff;--muted:#aab8d0;--blue:#4e8cff;--red:#e45757}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+    button,input,textarea{font:inherit} button{border:0;border-radius:9px;padding:10px 13px;background:var(--blue);color:white;font-weight:700;cursor:pointer} button:hover{filter:brightness(1.08)} button.secondary{background:#263650} button.danger{background:var(--red)}
+    .app{display:grid;grid-template-columns:310px 1fr;min-height:100vh}.sidebar{padding:18px;border-right:1px solid var(--line);background:#0c1220}.sidebar h1{font-size:20px;margin:0 0 6px}.sidebar p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.45}.library{display:grid;gap:8px;margin:14px 0}.script-item{width:100%;text-align:left;background:#172237;border:1px solid transparent;font-weight:600}.script-item.active{border-color:var(--blue);background:#1d3154}.bottom-actions{display:grid;gap:8px}.main{padding:22px;max-width:1150px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:15px}.top h2{margin:0;font-size:24px}.status{color:#8be0ad;font-size:13px}.editor-grid{display:grid;grid-template-columns:1fr 2.1fr;gap:14px}.field{display:grid;gap:7px;font-size:14px;font-weight:700}.field input,.field textarea{width:100%;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}.field textarea{min-height:400px;resize:vertical;line-height:1.55}.field input:focus,.field textarea:focus{border-color:var(--blue)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.help{margin-top:18px;color:var(--muted);font-size:13px;line-height:1.5}
+    #teleprompter{display:none;position:fixed;inset:0;z-index:10;background:#05070c;overflow:hidden;padding:36vh 7vw 0}#teleText{width:min(1100px,100%);margin:auto;color:white;text-align:center;font-weight:700;font-size:clamp(30px,5vw,72px);line-height:1.65;white-space:pre-wrap;will-change:transform}#teleControls{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:11;display:flex;gap:8px;align-items:center;padding:9px;background:rgba(20,28,44,.93);border:1px solid #334666;border-radius:12px}#teleControls input{width:66px;padding:7px;background:#0b101b;color:white;border:1px solid #526b96;border-radius:7px}.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:11;color:#c6d2e7;font-size:12px}
+    body.presenting #teleprompter,body.presenting #teleControls,body.presenting .hint{display:block}body.presenting #teleControls{display:flex}@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.library{grid-template-columns:repeat(2,1fr)}.editor-grid{grid-template-columns:1fr}.field textarea{min-height:280px}.main{padding:16px}.top{align-items:flex-start;flex-direction:column}#teleControls{width:calc(100% - 20px);justify-content:center;gap:5px}#teleControls button{padding:8px;font-size:12px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h1>🎬 Teleprompter</h1>
+      <p>Elige un guion, edítalo o crea uno nuevo. Todo se guarda en este navegador.</p>
+      <button id="newScript">＋ Nuevo texto</button>
+      <div class="library" id="library"></div>
+      <div class="bottom-actions">
+        <button class="secondary" id="exportBtn">↓ Exportar textos</button>
+        <button class="secondary" id="importBtn">↑ Importar textos</button>
+        <input id="importFile" type="file" accept="application/json" hidden>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="top"><div><h2 id="heading">Editar guion</h2><span class="status" id="status">Guardado automáticamente</span></div><button id="playBtn">▶ Presentar</button></div>
+      <div class="editor-grid">
+        <label class="field">Título del texto<input id="title" placeholder="Ejemplo: Parte A - Videos"></label>
+        <div></div>
+      </div>
+      <label class="field" style="margin-top:14px">Texto para leer<textarea id="content" placeholder="Escribe o pega aquí tu texto..."></textarea></label>
+      <div class="actions"><button id="saveBtn">Guardar cambios</button><button class="danger" id="deleteBtn">Eliminar texto</button></div>
+      <div class="help">Consejo: usa un texto por actividad. En modo presentación: <b>espacio</b> pausa/reanuda, <b>R</b> reinicia y <b>Esc</b> sale.</div>
+    </main>
+  </div>
+  <section id="teleprompter"><div id="teleText"></div></section>
+  <div id="teleControls"><button id="runBtn">▶ Iniciar</button><button class="secondary" id="pauseBtn">⏸ Pausa</button><button class="secondary" id="resetBtn">↺</button><label>Velocidad <input id="speed" type="number" min="5" max="200" value="30"></label><button class="secondary" id="exitBtn">Salir</button></div>
+  <div class="hint">Espacio: pausa · R: reiniciar · Esc: salir</div>
+<script>
+const presets=[
+ {id:'videos',title:'Parte A — Videos y rutina',content:`Hello, my name is ________.\n\nPeople prefer watching short online videos because they are fast, entertaining, and easy to watch. Many people do not have time to watch a long movie, so they prefer short videos.\n\nAnyone can upload videos online. Because of this, there are many types of content, such as music, games, tutorials, comedy, news, and educational videos. Some content is useful, but other content can be bad or false.\n\nIf I had my own video channel, I would make useful videos for daily life. For example, I would teach people how to change a tire, use an app, or solve simple problems at home.\n\nMy daily routine starts at five o’clock in the morning. I take a shower, brush my teeth, get dressed, and eat a quick breakfast. Then, I go to work.\n\nI work until twelve o’clock, when I have lunch. I return to work at one thirty, and I finish at five o’clock. After that, I take a bus back home. On weekends, I rest, sometimes play soccer, and spend time with my family.`},
+ {id:'home',title:'Parte A — Casa y experiencias',content:`My dream house is small, modern, and near the beach. It has two floors, big windows, a garden, and a balcony. Inside, there is a living room, a kitchen, and a studio for my computer.\n\nMy favorite celebration is Christmas. I like Christmas because I can be with my family. We eat good food, listen to music, and give gifts to each other.\n\nOne special experience in my life was a trip to Santa Marta. I went there with my family two years ago. We stayed in a small hotel near the beach. We walked, swam, took photos, and enjoyed the sea. I felt very happy and relaxed during that trip.`},
+ {id:'tech',title:'Parte B — Internet y smartphones',content:`Before the internet, information was slower. People used books, newspapers, and television. Today, the internet helps us find information quickly. We can study, work, talk, and learn from almost any place.\n\nSocial media helps people communicate with others around the world. We can share photos, videos, and ideas. However, social media can sometimes cause stress because people compare their lives with others.\n\nSmartphones are useful because we can call, send messages, use maps, listen to music, and use many applications. But they can also distract us and take a lot of our time. Using a phone too much can affect our sleep and our communication with people in real life.`},
+ {id:'travel',title:'Parte A — Travel experience',content:`I want to talk about a travel experience.\n\nTwo years ago, I traveled to Cartagena in December, during my vacation. I went there by bus with my family.\n\nIn Cartagena, we walked around the old city. We saw historical places and beautiful churches. We ate new food, such as seafood and local dishes. We also went to the beach and swam in the sea.\n\nThis trip was special because I spent time with my family. I felt happy and relaxed. I remember the colors, the music, and the friendly people.`},
+ {id:'consumer',title:'Parte B — Consumer society',content:`A consumer society is a society where people buy many things. They often buy new clothes, phones, and other products, even when they do not really need them.\n\nA non-consumerist society is different. People buy only what they need, use things for a long time, and try not to waste resources. Buying too many things is bad for the environment because it creates more trash and pollution.\n\nIn my personal case, I try to think before buying something. I consider the price, the quality, and if I really need it. Sometimes I buy clothes or gadgets, but I do not like wasting money, food, or useful things.\n\nThank you for listening.`}
+];
+const $=s=>document.querySelector(s);let scripts=JSON.parse(localStorage.getItem('tp-scripts')||'null')||presets;let selected=scripts[0].id;let running=false,y=0,last=0,raf;
+function persist(){localStorage.setItem('tp-scripts',JSON.stringify(scripts));$('#status').textContent='Guardado automáticamente'}
+function current(){return scripts.find(s=>s.id===selected)}
+function renderLibrary(){const box=$('#library');box.innerHTML='';scripts.forEach(s=>{const b=document.createElement('button');b.className='script-item '+(s.id===selected?'active':'');b.textContent=s.title||'Sin título';b.onclick=()=>{selected=s.id;load();renderLibrary()};box.appendChild(b)})}
+function load(){const s=current();$('#title').value=s.title;$('#content').value=s.content}
+function save(){const s=current();s.title=$('#title').value.trim()||'Sin título';s.content=$('#content').value;persist();renderLibrary();$('#heading').textContent='Editar: '+s.title}
+$('#saveBtn').onclick=save;['title','content'].forEach(id=>$('#'+id).addEventListener('input',()=>{save()}));
+$('#newScript').onclick=()=>{const id='script-'+Date.now();scripts.push({id,title:'Nuevo texto',content:'Escribe tu texto aquí.'});selected=id;persist();load();renderLibrary();$('#title').focus()};
+$('#deleteBtn').onclick=()=>{if(scripts.length===1)return alert('Debes conservar al menos un texto.');if(confirm('¿Eliminar este texto?')){scripts=scripts.filter(s=>s.id!==selected);selected=scripts[0].id;persist();load();renderLibrary()}};
+$('#exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(scripts,null,2)],{type:'application/json'}));a.download='mis-teleprompters.json';a.click();URL.revokeObjectURL(a.href)};
+$('#importBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data))throw Error();scripts=data;selected=scripts[0].id;persist();load();renderLibrary()}catch{alert('Archivo JSON no válido.')}};r.readAsText(f)};
+function renderTele(){save();$('#teleText').textContent=current().content;$('#teleText').style.transform='translateY(0)';y=0}
+function frame(t){if(!running)return;if(last)y-=Number($('#speed').value)*(t-last)/1000;last=t;$('#teleText').style.transform=`translateY(${y}px)`;raf=requestAnimationFrame(frame)}
+function run(){running=true;last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);$('#runBtn').textContent='▶ Corriendo'}
+function openTele(){renderTele();document.body.classList.add('presenting');run()}
+function exit(){running=false;cancelAnimationFrame(raf);document.body.classList.remove('presenting')}
+$('#playBtn').onclick=openTele;$('#runBtn').onclick=run;$('#pauseBtn').onclick=()=>{running=!running;if(running){last=0;raf=requestAnimationFrame(frame)}$('#pauseBtn').textContent=running?'⏸ Pausa':'▶ Seguir'};$('#resetBtn').onclick=()=>{y=0;$('#teleText').style.transform='translateY(0)'};$('#exitBtn').onclick=exit;
+document.addEventListener('keydown',e=>{if(!document.body.classList.contains('presenting'))return;if(e.code==='Space'){e.preventDefault();$('#pauseBtn').click()}if(e.key.toLowerCase()==='r')$('#resetBtn').click();if(e.key==='Escape')exit()});
+load();renderLibrary();$('#heading').textContent='Editar: '+current().title;
+</script>
+</body>
+</html>
